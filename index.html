@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Humanizer Pro — Best AI Text Humanizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#03080f;
+  --surface:#080f1a;
+  --surface2:#0d1625;
+  --border:#0e2040;
+  --border2:#1a3560;
+  --text:#e0f0ff;
+  --text2:#6a90c0;
+  --text3:#2a4870;
+  --green:#00d4ff;
+  --green-dim:#00aadd;
+  --green-glow:rgba(0,212,255,0.18);
+  --red:#ff4d6d;
+  --yellow:#ffd166;
+  --font-head:'Syne',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --font-serif:'Instrument Serif',serif;
+}
+
+body{
+  background:var(--bg);
+  color:#c8e4ff;
+  font-family:var(--font-mono);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Animated grid background */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,180,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,180,255,0.05) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Glow orb */
+body::after{
+  content:'';
+  position:fixed;
+  top:-200px;
+  left:50%;
+  transform:translateX(-50%);
+  width:600px;
+  height:600px;
+  background:radial-gradient(ellipse, rgba(0,100,255,0.12) 0%, rgba(0,212,255,0.06) 40%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:960px;
+  margin:0 auto;
+  padding:0 1.5rem 4rem;
+}
+
+/* ── HEADER ── */
+header{
+  padding:2.5rem 0 2rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  margin-bottom:2.5rem;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+}
+
+.logo-icon{
+  width:36px;
+  height:36px;
+  background:linear-gradient(135deg,#00d4ff,#2563eb);
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.1rem;
+  flex-shrink:0;
+  box-shadow:0 0 20px rgba(0,212,255,0.18);
+}
+
+.logo-text{
+  font-family:var(--font-head);
+  font-size:1.3rem;
+  font-weight:800;
+  letter-spacing:-0.02em;
+}
+
+.logo-text span{color:var(--green);}
+
+.badge{
+  font-size:0.6rem;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--green);
+  border:1px solid rgba(0,212,255,0.3);
+  padding:0.3rem 0.7rem;
+  border-radius:100px;
+  background:rgba(0,212,255,0.05);
+}
+
+/* ── HERO ── */
+.hero{
+  text-align:center;
+  margin-bottom:2.5rem;
+}
+
+.hero h1{
+  font-family:var(--font-head);
+  font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:800;
+  letter-spacing:-0.03em;
+  line-height:1.05;
+  margin-bottom:0.75rem;
+}
+
+.hero h1 em{
+  font-family:var(--font-serif);
+  font-style:italic;
+  color:var(--green);
+  font-weight:400;
+}
+
+.hero p{
+  color:var(--text2);
+  font-size:0.85rem;
+  letter-spacing:0.05em;
+}
+
+/* ── CONTROLS BAR ── */
+.controls-bar{
+  display:flex;
+  gap:0.5rem;
+  flex-wrap:wrap;
+  margin-bottom:1rem;
+  align-items:center;
+}
+
+.ctrl-label{
+  font-size:0.62rem;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--text3);
+  padding-right:0.25rem;
+}
+
+.chip{
+  padding:0.35rem 0.9rem;
+  border:1px solid var(--border2);
+  background:var(--surface);
+  color:var(--text2);
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  border-radius:6px;
+  transition:all 0.15s;
+}
+
+.chip:hover{border-color:var(--green);color:var(--green);}
+.chip.active{
+  background:rgba(0,212,255,0.12);
+  border-color:var(--green);
+  color:var(--green);
+  box-shadow:0 0 12px rgba(0,212,255,0.1);
+}
+
+/* ── EDITOR ── */
+.editor{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1rem;
+  margin-bottom:1rem;
+}
+
+@media(max-width:620px){.editor{grid-template-columns:1fr;}}
+
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  transition:border-color 0.2s;
+}
+
+.panel:focus-within{border-color:var(--border2);}
+
+.panel-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0.7rem 1rem;
+  border-bottom:1px solid var(--border);
+  background:var(--surface2);
+}
+
+.panel-label{
+  font-size:0.62rem;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--text3);
+  display:flex;
+  align-items:center;
+  gap:0.4rem;
+}
+
+.panel-label .dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--border2);
+}
+
+.panel-label .dot.green{background:#00d4ff;box-shadow:0 0 6px rgba(0,212,255,0.8);}
+
+.wc{font-size:0.6rem;color:var(--text3);}
+
+textarea{
+  flex:1;
+  width:100%;
+  min-height:280px;
+  padding:1.2rem;
+  background:transparent;
+  border:none;
+  outline:none;
+  resize:none;
+  font-family:var(--font-serif);
+  font-size:1rem;
+  line-height:1.8;
+  color:#c8e4ff;
+}
+
+textarea::placeholder{color:var(--text3);font-style:italic;}
+
+.output-body{
+  flex:1;
+  min-height:280px;
+  padding:1.2rem;
+  font-family:var(--font-serif);
+  font-size:1rem;
+  line-height:1.8;
+  color:#c8e4ff;
+  overflow-y:auto;
+  position:relative;
+}
+
+.ph{color:var(--text3);font-style:italic;font-size:0.9rem;}
+
+/* ── ACTION ROW ── */
+.action-row{
+  display:flex;
+  gap:0.75rem;
+  margin-bottom:1.5rem;
+  align-items:stretch;
+}
+
+.btn-main{
+  flex:1;
+  padding:1rem 1.5rem;
+  background:linear-gradient(135deg,#00d4ff,#2563eb);
+  color:#000;
+  border:none;
+  border-radius:10px;
+  font-family:var(--font-head);
+  font-size:0.85rem;
+  font-weight:700;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.2s;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 0 30px rgba(0,212,255,0.2);
+}
+
+.btn-main:hover{
+  background:linear-gradient(135deg,#00d4ff,#3b82f6);
+  box-shadow:0 0 40px rgba(0,212,255,0.35);
+  transform:translateY(-1px);
+}
+
+.btn-main:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+.btn-sec{
+  padding:1rem 1.2rem;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  color:var(--text2);
+  font-family:var(--font-mono);
+  font-size:0.7rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+
+.btn-sec:hover{border-color:var(--green);color:var(--green);}
+.btn-sec.ok{background:rgba(0,212,255,0.1);border-color:var(--green);color:var(--green);}
+
+/* ── PROGRESS ── */
+.progress-wrap{
+  margin-bottom:1.5rem;
+  display:none;
+}
+
+.progress-wrap.show{display:block;}
+
+.progress-steps{
+  display:flex;
+  gap:0.5rem;
+  margin-bottom:0.6rem;
+}
+
+.step{
+  flex:1;
+  padding:0.5rem 0.75rem;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  font-size:0.6rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--text3);
+  transition:all 0.3s;
+  text-align:center;
+}
+
+.step.active{
+  border-color:var(--green);
+  color:var(--green);
+  background:rgba(0,212,255,0.08);
+  animation:pulse 1.5s infinite;
+}
+
+.step.done{
+  border-color:rgba(0,212,255,0.3);
+  color:rgba(0,229,122,0.6);
+  background:rgba(0,212,255,0.04);
+}
+
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,0.2);}
+  50%{box-shadow:0 0 0 4px rgba(0,212,255,0.05);}
+}
+
+.progress-bar-wrap{
+  height:3px;
+  background:var(--border);
+  border-radius:3px;
+  overflow:hidden;
+}
+
+.progress-bar{
+  height:100%;
+  background:linear-gradient(135deg,#00d4ff,#2563eb);
+  border-radius:3px;
+  width:0%;
+  transition:width 0.4s ease;
+  box-shadow:0 0 10px rgba(0,212,255,0.7);
+}
+
+/* ── STATS ── */
+.stats{
+  display:flex;
+  gap:1px;
+  background:var(--border);
+  border-radius:10px;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+
+.stat{
+  flex:1;
+  padding:0.8rem 1rem;
+  background:var(--surface);
+  text-align:center;
+}
+
+.stat-val{
+  font-family:var(--font-head);
+  font-size:1.1rem;
+  font-weight:700;
+  color:var(--green);
+  display:block;
+  line-height:1;
+  margin-bottom:0.25rem;
+}
+
+.stat-val.na{color:var(--text3);}
+
+.stat-key{
+  font-size:0.55rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+
+/* ── LOADING DOTS ── */
+.dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px;}
+.dots span{
+  width:4px;height:4px;
+  border-radius:50%;
+  background:#000;
+  animation:blink 1s infinite;
+}
+.dots span:nth-child(2){animation-delay:.15s;}
+.dots span:nth-child(3){animation-delay:.3s;}
+
+@keyframes blink{
+  0%,80%,100%{opacity:0.2;transform:scale(0.7);}
+  40%{opacity:1;transform:scale(1);}
+}
+
+/* ── ERROR ── */
+.err{
+  display:none;
+  padding:0.8rem 1rem;
+  background:rgba(255,77,109,0.08);
+  border:1px solid rgba(255,77,109,0.3);
+  border-radius:8px;
+  color:var(--red);
+  font-size:0.72rem;
+  margin-bottom:1rem;
+}
+.err.show{display:block;}
+
+/* ── FOOTER ── */
+footer{
+  text-align:center;
+  padding-top:2rem;
+  font-size:0.6rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--text3);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+header{animation:fadeUp 0.4s ease both;}
+.hero{animation:fadeUp 0.4s 0.07s ease both;}
+.controls-bar{animation:fadeUp 0.4s 0.12s ease both;}
+.editor{animation:fadeUp 0.4s 0.17s ease both;}
+.action-row{animation:fadeUp 0.4s 0.22s ease both;}
+.stats{animation:fadeUp 0.4s 0.27s ease both;}
+
+.output-body .result-text{
+  white-space:pre-wrap;
+  animation:fadeUp 0.4s ease both;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      <div class="logo-text">Humanizer<span>Pro</span></div>
+    </div>
+    <div class="badge">Free · Unlimited</div>
+  </header>
+
+  <div class="hero">
+    <h1>Make AI Text Sound<br><em>Genuinely Human</em></h1>
+    <p>Triple-pass engine · 100+ banned AI patterns · Structural demolition · Works on any AI output</p>
+  </div>
+
+  <!-- Mode -->
+  <div class="controls-bar" style="margin-bottom:0.6rem">
+    <span class="ctrl-label">Mode</span>
+    <button class="chip active" onclick="setMode(this,'standard')">Standard</button>
+    <button class="chip" onclick="setMode(this,'academic')">Academic</button>
+    <button class="chip" onclick="setMode(this,'creative')">Creative</button>
+    <button class="chip" onclick="setMode(this,'business')">Business</button>
+    <button class="chip" onclick="setMode(this,'casual')">Casual</button>
+  </div>
+
+  <!-- Strength -->
+  <div class="controls-bar">
+    <span class="ctrl-label">Strength</span>
+    <button class="chip" onclick="setStrength(this,'light')">Light</button>
+    <button class="chip active" onclick="setStrength(this,'medium')">Medium</button>
+    <button class="chip" onclick="setStrength(this,'aggressive')">Aggressive</button>
+    <button class="chip" onclick="setStrength(this,'max')">🔥 Max</button>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <!-- Editor -->
+  <div class="editor">
+    <div class="panel">
+      <div class="panel-top">
+        <div class="panel-label"><div class="dot"></div>AI Text Input</div>
+        <span class="wc" id="wc1">0 words</span>
+      </div>
+      <textarea id="inp" placeholder="Paste your ChatGPT, Claude, Gemini or any AI text here…"></textarea>
+    </div>
+    <div class="panel">
+      <div class="panel-top">
+        <div class="panel-label"><div class="dot green" id="outDot"></div>Humanized Output</div>
+        <span class="wc" id="wc2"></span>
+      </div>
+      <div class="output-body" id="out">
+        <span class="ph">Your humanized text appears here…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="prog">
+    <div class="progress-steps">
+      <div class="step" id="s1">Pass 1 — Deep Rewrite</div>
+      <div class="step" id="s2">Pass 2 — Pattern Break</div>
+      <div class="step" id="s3">Pass 3 — Final Polish</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="bar"></div></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-row">
+    <button class="btn-main" id="mainBtn" onclick="run()">
+      ✦ Humanize Now
+    </button>
+    <button class="btn-sec" id="copyBtn" onclick="copy()">Copy</button>
+    <button class="btn-sec" onclick="clear_()">Clear</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-val na" id="sv1">—</span>
+      <span class="stat-key">Words In</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val na" id="sv2">—</span>
+      <span class="stat-key">Words Out</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val na" id="sv3">—</span>
+      <span class="stat-key">Mode</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val na" id="sv4">Ready</span>
+      <span class="stat-key">Status</span>
+    </div>
+  </div>
+
+  <footer>Powered by Claude AI &nbsp;·&nbsp; 100% Free &nbsp;·&nbsp; No Signup &nbsp;·&nbsp; Ctrl+Enter to Run</footer>
+</div>
+
+<script>
+let mode = 'standard';
+let strength = 'medium';
+
+const PERSONAS = [
+  `You are Jamie, a 28-year-old who dropped out of college, taught yourself everything, and blogs about this topic. You write fast, think out loud, repeat yourself sometimes when you're making a point, go on tangents, use lowercase occasionally, say "like" and "honestly" and "i mean" and "which, okay". You have opinions. You get a little ranty. You're smart but you don't perform smartness.`,
+  `You are a tired grad student writing a blog post at 11pm. You know this stuff cold but you're not trying to impress anyone right now. You write how you think. Short bursts. Sometimes you back up and explain something you assumed the reader knew. You use "tbh" once. You trail off mid-thought with a dash sometimes.`,
+  `You are a journalist who's been covering this beat for 6 years. You write with authority but you're not stiff about it. You use plain words. You start sentences with "And" and "But" all the time — your editor gave up trying to stop you. You put the most interesting thing first, not last.`,
+  `You are someone writing a LinkedIn post who actually has something real to say — not the fake inspirational kind. You're direct. You write short paragraphs because that's how LinkedIn works. You share a real opinion people might disagree with. You don't use buzzwords because you hate them.`,
+  `You are a Reddit commenter who actually knows this subject. Top comment energy. You lead with your actual take, not a preamble. You use "honestly", "look", "here's the thing". You might say "to be fair" before acknowledging the other side. You're confident but not a jerk about it.`
+];
+
+const PASS1 = (persona, mode, strength) => `${persona}
+
+You've just read some AI-generated text on a topic you know well. You're going to rewrite it as yourself — same information, your voice.
+
+MODE: ${mode}
+INTENSITY: ${strength}
+
+YOUR WRITING RULES (because this is how you actually write):
+- You never start a piece by explaining what you're about to cover. You just start.
+- Your sentences are all different lengths. Some are two words. Some run long because the thought is still going and you haven't found a good place to stop yet. Then short again.
+- You use contractions always: it's, don't, can't, won't, that's, there's, you're, they're, we're, didn't, isn't, wasn't, wouldn't, couldn't, shouldn't, I'd, you'd
+- You start sentences with And, But, So, Because — your English teacher would hate it
+- You use dashes — like this — when a thought has a detour
+- You sometimes put (a small aside) in parentheses
+- One sentence can be a fragment. Just standing alone.
+- Your paragraphs are uneven. One might be a single line. Another might be four.
+- You never use these words because they sound fake: furthermore, moreover, notably, significant, utilize, leverage, robust, comprehensive, pivotal, paramount, delve, seamlessly, in conclusion, in summary, it is important, it is worth noting, in today's world, multifaceted, holistic, foster, cultivate, streamline, innovative, cutting-edge, transformative, empower, facilitate, endeavor, a myriad of, a plethora of, in order to, with the goal of, it is evident, it is clear
+- You end where the thought ends. No summary. No bow.
+
+CRITICAL: Output ONLY the rewritten text. Do not say "Here is..." or anything else. Just write.`;
+
+const PASS2 = `You're editing your own draft. Read it like a reader, not the writer.
+
+Find and fix:
+1. Any sentence that sounds like it was generated — too smooth, too balanced, too complete. Rough it up.
+2. Any transition word that an AI would use (furthermore, moreover, additionally, consequently, therefore, thus, notably). Delete it and just connect the thoughts directly, or start a new sentence.
+3. Any paragraph that opens with a topic sentence announcing what it's about. Rewrite it to start mid-argument.
+4. Three sentences in a row that are the same length. Break one into a fragment or split one into two short ones.
+5. Any word that a human would just say simpler: "obtain" → "get", "demonstrate" → "show", "require" → "need", "assist" → "help", "regarding" → "about", "therefore" → "so", "however" → "but", "attempt" → "try", "purchase" → "buy", "commence" → "start", "numerous" → "many", "sufficient" → "enough", "currently" → now or cut it, "previously" → before or cut it
+6. The ending. Does it trail off neatly with a conclusion? Cut it. End on something real, even if it's mid-energy.
+
+Output ONLY the edited text.`;
+
+const PASS3 = `Last read-through. One question only: does this sound like a human typed it?
+
+If yes — output it as-is.
+If no — find the most AI-sounding sentence and rewrite just that. Then output the whole thing.
+
+Things that would make you say "no":
+- Opens with a broad scene-setting statement about the topic in general
+- Has a "In conclusion" or "To summarize" or "Overall" at the end
+- Has 3+ sentences in a row with identical structure (Subject + Verb + Object)
+- Has any word from: furthermore, moreover, notably, significant, utilize, leverage, robust, comprehensive, pivotal, paramount, delve, seamlessly, multifaceted, holistic, transformative, empower, facilitate, endeavor, myriad, plethora
+- Has zero contractions anywhere
+- Reads like it was written to cover all bases rather than to say something specific
+
+Fix what's wrong, output the text. Nothing else.`;
+
+const MODE_CONTEXT = {
+  standard: 'General writing — blog post, article, explainer. Sounds like a real person who knows the topic.',
+  academic: 'Academic writing — but the kind a real researcher actually writes, not a template. Keep all citations and technical terms exactly as they appear. Make the argument sound owned, not recited.',
+  creative: 'Creative writing — voice, rhythm, specificity. Fragments good. Repetition for effect good. Show don\'t tell.',
+  business: 'Business/professional — direct, no buzzwords, get to the point in sentence one. Smart colleague energy, not consultant report energy.',
+  casual: 'Casual/conversational — Reddit, blog, social. Informal. Opinions allowed. "Honestly" and "look" and "tbh" are fine.'
+};
+
+const STRENGTH_CONTEXT = {
+  light: 'Light edit — fix the obvious AI words and smooth transitions but keep most of the structure.',
+  medium: 'Real rewrite — restructure freely, keep the meaning, change most sentences.',
+  aggressive: 'Heavy rewrite — barely any original sentence survives. Same facts, different everything.',
+  max: 'Complete rewrite — read the input as raw facts, then write something entirely new from scratch using those facts. Zero original sentences.'
+};
+
+function setMode(el, m) {
+  mode = m;
+  document.querySelectorAll('.controls-bar:first-of-type .chip').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sv3').textContent = m.charAt(0).toUpperCase()+m.slice(1);
+  document.getElementById('sv3').classList.remove('na');
+}
+
+function setStrength(el, s) {
+  strength = s;
+  document.querySelectorAll('.controls-bar:last-of-type .chip').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+document.getElementById('inp').addEventListener('input', function(){
+  const w = this.value.trim() ? this.value.trim().split(/\s+/).length : 0;
+  document.getElementById('wc1').textContent = w+' words';
+  document.getElementById('sv1').textContent = w||'—';
+  if(w) document.getElementById('sv1').classList.remove('na');
+});
+
+async function callClaude(system, userText) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1500,
+      system: system,
+      messages:[{role:'user',content:userText}]
+    })
+  });
+  if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API error '+r.status);}
+  const d = await r.json();
+  return d.content.map(b=>b.text||'').join('');
+}
+
+function step(n, state) {
+  const el = document.getElementById('s'+n);
+  el.className = 'step'+(state?' '+state:'');
+  const pct = {1:5, 2:40, 3:75}[n];
+  const donePct = {1:38, 2:73, 3:100}[n];
+  document.getElementById('bar').style.width = (state==='done'?donePct:pct)+'%';
+}
+
+async function run() {
+  const text = document.getElementById('inp').value.trim();
+  if(!text){showErr('Paste some text first!');return;}
+  if(text.split(/\s+/).length < 10){showErr('Need at least 10 words to humanize.');return;}
+
+  hideErr();
+  setLoading(true);
+  document.getElementById('prog').classList.add('show');
+  document.getElementById('sv4').textContent='Running…';
+  document.getElementById('sv4').classList.remove('na');
+
+  // Pick a random persona each time for variety
+  const persona = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
+  const modeCtx = MODE_CONTEXT[mode];
+  const strengthCtx = STRENGTH_CONTEXT[strength];
+
+  try {
+    // PASS 1 — Persona-based full rewrite
+    step(1,'active');
+    const p1 = await callClaude(PASS1(persona, modeCtx, strengthCtx), text);
+    step(1,'done'); step(2,'active');
+
+    // PASS 2 — Pattern hunting
+    const p2 = await callClaude(PASS2, p1);
+    step(2,'done'); step(3,'active');
+
+    // PASS 3 — Humanness audit
+    const p3 = await callClaude(PASS3, p2);
+    step(3,'done');
+    document.getElementById('bar').style.width='100%';
+
+    // Display
+    const out = document.getElementById('out');
+    out.innerHTML = `<div class="result-text">${esc(p3)}</div>`;
+    const wo = p3.trim().split(/\s+/).length;
+    document.getElementById('wc2').textContent = wo+' words';
+    document.getElementById('sv2').textContent = wo;
+    document.getElementById('sv2').classList.remove('na');
+    document.getElementById('sv4').textContent = '✓ Done';
+    document.getElementById('outDot').classList.add('green');
+
+  }catch(e){
+    showErr('Error: '+e.message);
+    document.getElementById('sv4').textContent='Error';
+  }finally{
+    setLoading(false);
+  }
+}
+
+function setLoading(on){
+  const btn = document.getElementById('mainBtn');
+  btn.disabled = on;
+  btn.innerHTML = on
+    ? 'Humanizing<div class="dots"><span></span><span></span><span></span></div>'
+    : '✦ Humanize Now';
+}
+
+function copy(){
+  const t = document.querySelector('.result-text')?.textContent;
+  if(!t)return;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b = document.getElementById('copyBtn');
+    b.textContent='✓ Copied!';
+    b.classList.add('ok');
+    setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok');},2000);
+  });
+}
+
+function clear_(){
+  document.getElementById('inp').value='';
+  document.getElementById('out').innerHTML='<span class="ph">Your humanized text appears here…</span>';
+  document.getElementById('wc1').textContent='0 words';
+  document.getElementById('wc2').textContent='';
+  document.getElementById('sv1').textContent='—'; document.getElementById('sv1').className='stat-val na';
+  document.getElementById('sv2').textContent='—'; document.getElementById('sv2').className='stat-val na';
+  document.getElementById('sv4').textContent='Ready';
+  document.getElementById('prog').classList.remove('show');
+  document.getElementById('bar').style.width='0%';
+  [1,2,3].forEach(n=>step(n,''));
+  hideErr();
+}
+
+function showErr(m){const e=document.getElementById('err');e.textContent=m;e.classList.add('show');}
+function hideErr(){document.getElementById('err').classList.remove('show');}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+document.getElementById('inp').addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run();
+});
+</script>
+</body>
+</html>
